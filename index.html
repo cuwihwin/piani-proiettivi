@@ -17,6 +17,9 @@ header h1{font:700 20px "Space Grotesk","Helvetica Neue",Arial,sans-serif;letter
 .hc{display:flex;align-items:center;gap:6px}
 .hc>span{font-size:13px;color:#bbb}
 header select{background:#444;color:#fff;border:0;border-radius:4px;height:32px;padding:0 6px}
+.tog{background:#444;color:#fff;border:0;border-radius:4px;height:32px;padding:0 9px;cursor:pointer;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.tog:hover{background:#555}
+.tog svg{opacity:.75;flex:none}
 .help{width:32px;height:32px;border-radius:50%;border:0;background:#444;color:#fff;cursor:pointer;font-weight:700}
 .app{flex:1;display:flex;min-height:0}
 .panel{width:min(380px,40vw);display:flex;flex-direction:column;border-right:1px solid #bdbdbd;box-shadow:2px 0 6px rgba(0,0,0,.08);z-index:2;background:#fff}
@@ -100,10 +103,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
       <option value="5">GF(5)</option><option value="7">GF(7)</option><option value="8">GF(8)</option>
       <option value="9">GF(9)</option><option value="11">GF(11)</option><option value="13">GF(13)</option>
     </select></label>
-  <label class="hc"><span>Piano</span>
-    <select id="piano"><option value="E">Euclideo</option><option value="P">Proiettivo</option></select></label>
-  <label class="hc" id="vistaR"><span>Vista</span>
-    <select id="vista"><option value="prosp">Prospettiva</option><option value="disco">Disco</option></select></label>
+  <div class="hc"><span>Piano</span><button class="tog" id="piano"></button></div>
+  <div class="hc" id="vistaR"><span>Vista</span><button class="tog" id="vista"></button></div>
   <button class="help" id="bHelp" aria-label="Come si scrive">?</button>
   <div class="pop" id="pop">
     <h3>Come si scrive</h3>
@@ -797,7 +798,11 @@ function updateInfo(){
 const INFO_CHIUSE=new Set();   // messaggi chiusi: restano chiusi, gli altri compaiono
 $('#infoX').onclick=()=>{INFO_CHIUSE.add($('#infoT').textContent);$('#info').hidden=true};
 function syncBtns(){
-  $('#piano').value=S.piano;$('#vista').value=S.vista;
+  const sw='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 4L3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7"/></svg>';
+  $('#piano').innerHTML=(S.piano==='P'?'Proiettivo':'Euclideo')+sw;
+  $('#vista').innerHTML=(S.vista==='disco'?'Disco':'Prospettiva')+sw;
+  $('#piano').title='Passa al piano '+(S.piano==='P'?'euclideo':'proiettivo');
+  $('#vista').title='Passa alla vista '+(S.vista==='disco'?'in prospettiva':'a disco');
   document.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('on',b.dataset.tool===S.tool));
   $('#vistaR').hidden=!(F.real&&isProj());
   $('#tMove').hidden=!F.real;
@@ -809,8 +814,8 @@ const resetCam=()=>{S.cam={X0:0,Y0:0,z:1,th:0};$('#rot').value=0};
 document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{S.tool=b.dataset.tool;S.pend=null;syncBtns();setHint();draw()});
 $('#campo').onchange=e=>{S.campo=e.target.value;INFO_CHIUSE.clear();F=S.campo==='R'?REAL:makeGF(+S.campo);S.pend=null;
   S.tool=F.real?'move':(S.tool==='move'?'point':S.tool);resetCam();syncBtns();fillEsempi();renderList();setHint();draw()};
-$('#piano').onchange=e=>{S.piano=e.target.value;S.pend=null;resetCam();syncBtns();renderList();draw()};
-$('#vista').onchange=e=>{S.vista=e.target.value;resetCam();syncBtns();draw()};
+$('#piano').onclick=()=>{S.piano=S.piano==='P'?'E':'P';S.pend=null;resetCam();syncBtns();renderList();draw()};
+$('#vista').onclick=()=>{S.vista=S.vista==='disco'?'prosp':'disco';resetCam();syncBtns();draw()};
 $('#bColl').onclick=()=>{const c=$('.app').classList.toggle('chiuso');document.activeElement.blur();
   $('#bColl').title=$('#bColl').ariaLabel=c?'Mostra l’elenco':'Nascondi l’elenco'};
 $('#bAdd').onclick=()=>{$('.app').classList.remove('chiuso');focusBlank()};
