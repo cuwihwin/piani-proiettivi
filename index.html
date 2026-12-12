@@ -17,9 +17,6 @@ header h1{font:700 20px "Space Grotesk","Helvetica Neue",Arial,sans-serif;letter
 .hc{display:flex;align-items:center;gap:6px}
 .hc>span{font-size:13px;color:#bbb}
 header select{background:#444;color:#fff;border:0;border-radius:4px;height:32px;padding:0 6px}
-.seg{display:flex;background:#444;border-radius:4px;padding:2px}
-.seg button{border:0;background:transparent;color:#ddd;height:28px;padding:0 10px;border-radius:3px;cursor:pointer}
-.seg button.on{background:#fff;color:#222}
 .help{width:32px;height:32px;border-radius:50%;border:0;background:#444;color:#fff;cursor:pointer;font-weight:700}
 .app{flex:1;display:flex;min-height:0}
 .panel{width:min(380px,40vw);display:flex;flex-direction:column;border-right:1px solid #bdbdbd;box-shadow:2px 0 6px rgba(0,0,0,.08);z-index:2;background:#fff}
@@ -66,7 +63,12 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
 .zoom button{width:38px;height:38px;background:#fff;border:1px solid #cfcfcf;border-radius:5px;box-shadow:0 1px 4px rgba(0,0,0,.18);font-size:21px;color:#555;cursor:pointer;padding:0}
 .zoom button svg{display:block;margin:auto}
 .hint{position:static;font-size:13px;padding:4px 9px;color:#444}
-.info{bottom:8px;left:8px;font-size:12.5px;padding:4px 9px;color:#555;max-width:min(520px,calc(100% - 16px))}
+.info{bottom:8px;left:8px;font-size:12.5px;padding:4px 4px 4px 9px;color:#555;max-width:min(520px,calc(100% - 16px));display:flex;align-items:flex-start;gap:4px}
+.info .x,.ltb .coll{border:0;background:transparent;color:#999;cursor:pointer;padding:0;flex:none}
+.info .x{width:20px;height:18px;font-size:17px;line-height:16px}
+.info .x:hover{color:#222}
+.ltb .coll{display:none;width:32px;height:32px;color:#555}
+.ltb .coll svg{display:block;margin:auto;transition:transform .2s}
 .rot{bottom:8px;right:8px;display:flex;align-items:center;gap:6px;padding:4px 9px;font-size:12.5px;color:#555}
 .pop{position:absolute;top:52px;right:12px;width:min(380px,calc(100vw - 24px));z-index:20;background:#fff;color:#222;border-radius:6px;box-shadow:0 4px 18px rgba(0,0,0,.3);padding:12px 16px;font-size:14px;display:none}
 .pop.open{display:block}
@@ -78,8 +80,13 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
   .app{flex-direction:column}
   .graph{flex:0 0 52%;order:-1;border-bottom:1px solid #bdbdbd}
   .panel{width:100%;flex:1;border-right:0;box-shadow:0 -2px 6px rgba(0,0,0,.08)}
-  header{gap:6px 8px;padding:6px 8px}header h1{font-size:18px;flex-basis:calc(100% - 52px)}.hc>span{display:none}header h1{order:-2}.help{order:-1;width:28px;height:28px}.seg button{padding:0 8px}
+  header{gap:6px 8px;padding:6px 8px}header h1{font-size:18px;flex-basis:calc(100% - 52px)}.hc>span{display:none}header h1{order:-2}.help{order:-1;width:28px;height:28px}
   .info{font-size:11.5px}
+  .ltb .coll{display:block}
+  .app.chiuso .graph{flex:1 1 auto}
+  .app.chiuso .panel{flex:none}
+  .app.chiuso .list{display:none}
+  .app.chiuso .ltb .coll svg{transform:rotate(180deg)}
 }
 </style>
 </head>
@@ -93,8 +100,10 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
       <option value="5">GF(5)</option><option value="7">GF(7)</option><option value="8">GF(8)</option>
       <option value="9">GF(9)</option><option value="11">GF(11)</option><option value="13">GF(13)</option>
     </select></label>
-  <div class="seg"><button data-piano="E">Euclideo</button><button data-piano="P">Proiettivo</button></div>
-  <div class="seg" id="vistaR"><button data-vista="prosp">Prospettiva</button><button data-vista="disco">Disco</button></div>
+  <label class="hc"><span>Piano</span>
+    <select id="piano"><option value="E">Euclideo</option><option value="P">Proiettivo</option></select></label>
+  <label class="hc" id="vistaR"><span>Vista</span>
+    <select id="vista"><option value="prosp">Prospettiva</option><option value="disco">Disco</option></select></label>
   <button class="help" id="bHelp" aria-label="Come si scrive">?</button>
   <div class="pop" id="pop">
     <h3>Come si scrive</h3>
@@ -112,7 +121,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
       <select id="esempi" aria-label="Esempi"><option value="">Esempi</option></select>
       <button id="bInf" title="Aggiungi la retta all’infinito">Retta all’infinito</button>
       <span class="sp"></span>
-      <button id="bClear" title="Cancella tutto" aria-label="Cancella tutto"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>
+      <button class="coll" id="bColl" title="Nascondi l’elenco" aria-label="Nascondi l’elenco"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 9l6 6 6-6"/></svg></button>
+      <button id="bClear"title="Cancella tutto" aria-label="Cancella tutto"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>
     </div>
     <div class="list" id="list"></div>
   </div>
@@ -129,7 +139,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
       <button id="zout" aria-label="Rimpicciolisci">−</button>
       <button id="zreset" aria-label="Vista iniziale"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7M5 10v10h14V10"/></svg></button>
     </div>
-    <div class="fl info" id="info" hidden></div>
+    <div class="fl info" id="info" hidden><span id="infoT"></span><button class="x" id="infoX" aria-label="Chiudi">×</button></div>
     <label class="fl rot" id="rotRow">Ruota <input id="rot" type="range" min="-80" max="80" value="0"></label>
   </div>
 </div>
@@ -782,11 +792,12 @@ function updateInfo(){
   const el=$('#info');let t='';
   if(F.real){if(isProj())t=S.vista==='prosp'?'Le parallele si incontrano sull’orizzonte. Sopra c’è la parte di piano alle vostre spalle.':'Il bordo è la retta all’infinito: i suoi punti opposti coincidono.'}
   else{const q=F.q;t=isProj()?`Piano proiettivo su GF(${q}): ${q*q+q+1} punti e ${q*q+q+1} rette, ognuna con ${q+1} punti.`:`Piano affine su GF(${q}): ${q*q} punti e ${q*q+q} rette, ognuna con ${q} punti.`}
-  el.textContent=t;el.hidden=!t;
+  $('#infoT').textContent=t;el.hidden=!t||INFO_CHIUSE.has(t);
 }
+const INFO_CHIUSE=new Set();   // messaggi chiusi: restano chiusi, gli altri compaiono
+$('#infoX').onclick=()=>{INFO_CHIUSE.add($('#infoT').textContent);$('#info').hidden=true};
 function syncBtns(){
-  document.querySelectorAll('[data-piano]').forEach(b=>b.classList.toggle('on',b.dataset.piano===S.piano));
-  document.querySelectorAll('[data-vista]').forEach(b=>b.classList.toggle('on',b.dataset.vista===S.vista));
+  $('#piano').value=S.piano;$('#vista').value=S.vista;
   document.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('on',b.dataset.tool===S.tool));
   $('#vistaR').hidden=!(F.real&&isProj());
   $('#tMove').hidden=!F.real;
@@ -796,11 +807,13 @@ function syncBtns(){
 }
 const resetCam=()=>{S.cam={X0:0,Y0:0,z:1,th:0};$('#rot').value=0};
 document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{S.tool=b.dataset.tool;S.pend=null;syncBtns();setHint();draw()});
-$('#campo').onchange=e=>{S.campo=e.target.value;F=S.campo==='R'?REAL:makeGF(+S.campo);S.pend=null;
+$('#campo').onchange=e=>{S.campo=e.target.value;INFO_CHIUSE.clear();F=S.campo==='R'?REAL:makeGF(+S.campo);S.pend=null;
   S.tool=F.real?'move':(S.tool==='move'?'point':S.tool);resetCam();syncBtns();fillEsempi();renderList();setHint();draw()};
-document.querySelectorAll('[data-piano]').forEach(b=>b.onclick=()=>{S.piano=b.dataset.piano;S.pend=null;resetCam();syncBtns();renderList();draw()});
-document.querySelectorAll('[data-vista]').forEach(b=>b.onclick=()=>{S.vista=b.dataset.vista;resetCam();syncBtns();draw()});
-$('#bAdd').onclick=focusBlank;
+$('#piano').onchange=e=>{S.piano=e.target.value;S.pend=null;resetCam();syncBtns();renderList();draw()};
+$('#vista').onchange=e=>{S.vista=e.target.value;resetCam();syncBtns();draw()};
+$('#bColl').onclick=()=>{const c=$('.app').classList.toggle('chiuso');document.activeElement.blur();
+  $('#bColl').title=$('#bColl').ariaLabel=c?'Mostra l’elenco':'Nascondi l’elenco'};
+$('#bAdd').onclick=()=>{$('.app').classList.remove('chiuso');focusBlank()};
 $('#bInf').onclick=()=>{addObj(INF);renderList();draw()};
 $('#bClear').onclick=()=>{S.objs=[];S.pend=null;S.active=null;nextColor=0;renderList();draw()};
 $('#bHelp').onclick=e=>{e.stopPropagation();$('#pop').classList.toggle('open')};
