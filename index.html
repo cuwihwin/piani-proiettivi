@@ -441,9 +441,9 @@ function lineOf(d){const l=[0,0,0];for(const[i,j,c]of d.terms){if(i===1)l[0]=c;e
 function drawSegs(segs){ctx.beginPath();for(const s of segs){ctx.moveTo(s[0],s[1]);ctx.lineTo(s[2],s[3])}ctx.stroke()}
 
 /* ================= stato ================= */
-const S={campo:'4',piano:'E',vista:'prosp',tool:'point',objs:[],pend:null,active:null,
+const S={campo:'R',piano:'E',vista:'prosp',tool:'move',objs:[],pend:null,active:null,
   cam:{X0:0,Y0:0,z:1,th:0}};
-let F=makeGF(4),nextColor=0,POI=[],SEGS=new Map();
+let F=REAL,nextColor=0,POI=[],SEGS=new Map();
 const isProj=()=>S.piano==='P';
 function addObj(text){
   text=text.trim();if(!text)return null;
